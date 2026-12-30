@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="10" fill="#000"/>
+  <defs>
+    <g id="glyph">
+      <path d="M24 11 H46 L45 16.5 H28.5 L27.1 24.5 H40.5 L39.5 30 H26.1 L23.9 43 H18.4 Z"/>
+      <rect x="13" y="50" width="9" height="3"/>
+      <rect x="27.5" y="50" width="9" height="3"/>
+      <rect x="42" y="50" width="9" height="3"/>
+    </g>
+  </defs>
+  <use href="#glyph" transform="translate(-2 -1.5)" fill="#00ff00" opacity="0.85"/>
+  <use href="#glyph" transform="translate(2 1.5)" fill="#ff0000" opacity="0.95"/>
+  <use href="#glyph" fill="#ffffff"/>
+</svg>
