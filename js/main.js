@@ -1,16 +1,10 @@
 import {
-  renderDeathCanvas,
-  renderOldCanvas,
-  renderWeCanvas,
+  createDeathScene,
+  createOldScene,
+  createWeScene,
   initLate,
   createWednesdayScene,
 } from './scenes/canvases.js';
-import {
-  createMachinesScene,
-  createLuminousScene,
-  createThirdScene,
-  createWhenScene,
-} from './scenes/webgl.js';
 
 function createSlideshow(containerId, activeClass, intervalMs) {
   let timerId = null;
@@ -37,25 +31,65 @@ function createSlideshow(containerId, activeClass, intervalMs) {
   };
 }
 
+function createWebGLLoader() {
+  let modulePromise = null;
+  let scenes = null;
+
+  return {
+    async getScene(href) {
+      if (!scenes) {
+        if (!modulePromise) {
+          modulePromise = import('./scenes/webgl.js')
+            .then((mod) => {
+              scenes = {
+                '#machines': mod.createMachinesScene(),
+                '#luminous': mod.createLuminousScene(),
+                '#third': mod.createThirdScene(),
+                '#when': mod.createWhenScene(),
+              };
+              return scenes;
+            })
+            .catch(() => {
+              modulePromise = null;
+              return null;
+            });
+        }
+        await modulePromise;
+      }
+      return scenes?.[href] ?? null;
+    },
+    getLoadedScene(href) {
+      return scenes?.[href] ?? null;
+    },
+    preload() {
+      this.getScene('#machines');
+    },
+  };
+}
+
+const WEBGL_HREFS = new Set(['#machines', '#luminous', '#third', '#when']);
+
 function init() {
   const textNav = document.getElementById('text');
   const videos = Array.from(document.querySelectorAll('.artboard video'));
+  const webgl = createWebGLLoader();
 
-  const webglScenes = {
-    '#machines': createMachinesScene(),
-    '#luminous': createLuminousScene(),
-    '#third': createThirdScene(),
-    '#when': createWhenScene(),
+  const staticCanvasScenes = {
+    '#death': createDeathScene(),
+    '#old': createOldScene(),
+    '#we': createWeScene(),
   };
 
-  const activeScenes = {
-    ...webglScenes,
+  const localScenes = {
+    ...staticCanvasScenes,
     '#wednesday': createWednesdayScene(),
     '#incantations': createSlideshow('incantations', 'incant', 2000),
     '#standing': createSlideshow('standing', 'stand', 150),
   };
 
   let activeHref = null;
+  let activeLink = null;
+  let switchToken = 0;
 
   function pauseAllVideos() {
     for (const video of videos) {
@@ -64,16 +98,23 @@ function init() {
   }
 
   function deactivateCurrent() {
+    switchToken++;
     if (!activeHref) return;
-    activeScenes[activeHref]?.stop();
+
+    localScenes[activeHref]?.stop();
+    webgl.getLoadedScene(activeHref)?.stop();
     document.querySelector(activeHref)?.classList.remove('selected');
-    textNav.querySelector('.selected-link')?.classList.remove('selected-link');
+    if (activeLink) {
+      activeLink.classList.remove('selected-link');
+      activeLink.removeAttribute('aria-current');
+      activeLink = null;
+    }
     textNav.classList.remove('selected-text');
     pauseAllVideos();
     activeHref = null;
   }
 
-  function activate(link) {
+  async function activate(link) {
     const href = link.getAttribute('href');
     if (!href) return;
 
@@ -82,21 +123,18 @@ function init() {
       return;
     }
 
-    if (activeHref) {
-      activeScenes[activeHref]?.stop();
-      document.querySelector(activeHref)?.classList.remove('selected');
-      textNav.querySelector('.selected-link')?.classList.remove('selected-link');
-    }
-
-    pauseAllVideos();
-
     const artboard = document.querySelector(href);
     if (!artboard) return;
 
+    deactivateCurrent();
+
+    const token = switchToken;
     textNav.classList.add('selected-text');
     artboard.classList.add('selected');
     link.classList.add('selected-link');
+    link.setAttribute('aria-current', 'true');
     activeHref = href;
+    activeLink = link;
 
     const video = artboard.querySelector('video');
     if (video) {
@@ -105,7 +143,14 @@ function init() {
       video.play()?.catch(() => {});
     }
 
-    activeScenes[href]?.start();
+    if (WEBGL_HREFS.has(href)) {
+      const scene = await webgl.getScene(href);
+      if (token === switchToken) {
+        scene?.start();
+      }
+    } else {
+      localScenes[href]?.start();
+    }
   }
 
   textNav.addEventListener('click', (event) => {
@@ -123,21 +168,24 @@ function init() {
 
   let resizeTimer = null;
   window.addEventListener('resize', () => {
-    for (const scene of Object.values(webglScenes)) {
-      scene.resize();
+    if (activeHref && WEBGL_HREFS.has(activeHref)) {
+      webgl.getLoadedScene(activeHref)?.resize();
     }
     clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
-      renderDeathCanvas();
-      renderOldCanvas();
-      renderWeCanvas();
+      for (const [href, scene] of Object.entries(staticCanvasScenes)) {
+        scene.invalidate(href === activeHref);
+      }
     }, 100);
   });
 
   initLate();
-  renderDeathCanvas();
-  renderOldCanvas();
-  renderWeCanvas();
+
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(() => webgl.preload(), { timeout: 2000 });
+  } else {
+    window.setTimeout(() => webgl.preload(), 500);
+  }
 }
 
 init();

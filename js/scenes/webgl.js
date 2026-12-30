@@ -1,10 +1,27 @@
 import * as THREE from 'three';
 
+// Match Three.js r70 color pipeline (raw sRGB textures/lighting, no alphaMap gamma distortion)
+// and r70 PointLight/SpotLight attenuation curves.
+THREE.ColorManagement.enabled = false;
+
+THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin
+  .replace(
+    /float getDistanceAttenuation\([^)]*\)\s*\{[\s\S]*?return distanceFalloff;\s*\}/,
+    `float getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {
+      return cutoffDistance > 0.0 ? 1.0 - min( lightDistance / cutoffDistance, 1.0 ) : 1.0;
+    }`
+  )
+  .replace(
+    /float getSpotAttenuation\([^)]*\)\s*\{[\s\S]*?\}/,
+    `float getSpotAttenuation( const in float coneCosine, const in float penumbraCosine, const in float angleCosine ) {
+      return step( coneCosine, angleCosine ) * pow( max( angleCosine, 0.0 ), 10.0 );
+    }`
+  );
+
 const textureLoader = new THREE.TextureLoader();
 
-function loadSRGBTexture(url, repeatX = 1, repeatY = 1) {
+function loadTexture(url, repeatX = 1, repeatY = 1) {
   const texture = textureLoader.load(url);
-  texture.colorSpace = THREE.SRGBColorSpace;
   if (repeatX !== 1 || repeatY !== 1) {
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
@@ -20,14 +37,21 @@ function createManagedWebGLScene(containerId, setup) {
   let update = null;
   let rafId = null;
   let running = false;
+  let failed = false;
 
   function ensureInit() {
-    if (renderer) return;
+    if (renderer || failed) return;
     const container = document.getElementById(containerId);
     if (!container) return;
 
-    renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch {
+      failed = true;
+      return;
+    }
+
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
 
@@ -67,9 +91,6 @@ function createManagedWebGLScene(containerId, setup) {
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
-      if (!running) {
-        renderer.render(scene, camera);
-      }
     },
   };
 }
@@ -82,20 +103,20 @@ export function createMachinesScene() {
 
     const sphere = new THREE.Mesh(
       new THREE.SphereGeometry(2, 32, 32),
-      new THREE.MeshBasicMaterial({ map: loadSRGBTexture('img/wave2.jpg') })
+      new THREE.MeshBasicMaterial({ map: loadTexture('img/wave2.jpg') })
     );
     scene.add(sphere);
 
     const torus1 = new THREE.Mesh(
       new THREE.TorusGeometry(3, 0.5, 36, 50),
-      new THREE.MeshBasicMaterial({ map: loadSRGBTexture('img/wave4c.jpg', 5, 1) })
+      new THREE.MeshBasicMaterial({ map: loadTexture('img/wave4c.jpg', 5, 1) })
     );
     torus1.rotation.y = Math.PI / 2;
     scene.add(torus1);
 
     const torus2 = new THREE.Mesh(
       new THREE.TorusGeometry(4.5, 0.5, 36, 50),
-      new THREE.MeshBasicMaterial({ map: loadSRGBTexture('img/wave2b.jpg') })
+      new THREE.MeshBasicMaterial({ map: loadTexture('img/wave2b.jpg') })
     );
     torus2.rotation.y = Math.PI / 2;
     scene.add(torus2);
@@ -127,10 +148,10 @@ export function createLuminousScene() {
     const tall = new THREE.PlaneGeometry(20, 40);
     const vTall = new THREE.PlaneGeometry(10, 40);
 
-    const f2 = loadSRGBTexture('img/flags/flag2.jpg');
-    const f3 = loadSRGBTexture('img/flags/flag3.jpg');
-    const f9 = loadSRGBTexture('img/flags/flag9.jpg');
-    const f11 = loadSRGBTexture('img/flags/flag11.jpg');
+    const f2 = loadTexture('img/flags/flag2.jpg');
+    const f3 = loadTexture('img/flags/flag3.jpg');
+    const f9 = loadTexture('img/flags/flag9.jpg');
+    const f11 = loadTexture('img/flags/flag11.jpg');
 
     const planes = [
       { geo: tall, tex: f2, pos: [-25, -25, -20] },
@@ -151,20 +172,16 @@ export function createLuminousScene() {
       scene.add(mesh);
     }
 
-    // Match Three.js r70 PointLight falloff (r70 had no 1/d division, only a distance cutoff)
-    const intensity = 2.5 * Math.PI;
-    const distance = 24;
-    const decay = 0;
+    const intensity = 2 * Math.PI;
+    const distance = 20;
     const colors = [0xff0040, 0x0040ff, 0x80ff80, 0xffaa00];
-    const lightGroups = colors.map((color) =>
+    const [l1, l2, l3, l4] = colors.map((color) =>
       Array.from({ length: 4 }, () => {
-        const light = new THREE.PointLight(color, intensity, distance, decay);
+        const light = new THREE.PointLight(color, intensity, distance, 0);
         scene.add(light);
         return light;
       })
     );
-
-    const [l1, l2, l3, l4] = lightGroups;
 
     return {
       scene,
@@ -201,23 +218,18 @@ export function createThirdScene() {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 1000);
     renderer.setClearColor(0x000000, 1.0);
-    renderer.shadowMap.enabled = true;
 
     const plane = new THREE.Mesh(
       new THREE.PlaneGeometry(20, 20),
       new THREE.MeshLambertMaterial({ color: 0xcccccc })
     );
     plane.rotation.x = -0.5 * Math.PI;
-    plane.castShadow = true;
-    plane.receiveShadow = true;
     scene.add(plane);
 
     const sphere = new THREE.Mesh(
       new THREE.SphereGeometry(2.5, 30, 30),
-      new THREE.MeshLambertMaterial({ map: loadSRGBTexture('img/texture3.gif', 30, 13) })
+      new THREE.MeshLambertMaterial({ map: loadTexture('img/texture3.gif', 30, 13) })
     );
-    sphere.castShadow = true;
-    sphere.receiveShadow = true;
     sphere.position.set(0, -3.5, 0);
     scene.add(sphere);
 
@@ -229,19 +241,14 @@ export function createThirdScene() {
     targetTop.position.set(0, 5, 0);
     scene.add(targetTop);
 
-    // Match r70 SpotLight's soft cone falloff (r70 used exponent=10 and unscaled intensity=1.0)
-    const spotBottom = new THREE.SpotLight(0x124dba, 1.35, 0, Math.PI / 4, 1, 0);
+    const spotBottom = new THREE.SpotLight(0x124dba, Math.PI, 0, Math.PI / 3, 0, 0);
     spotBottom.position.set(10, -3.5, 0);
     spotBottom.target = targetBottom;
-    spotBottom.shadow.camera.near = 1;
-    spotBottom.shadow.camera.far = 8;
     scene.add(spotBottom);
 
-    const spotTop = new THREE.SpotLight(0xff006c, 1.35, 0, Math.PI / 4, 1, 0);
+    const spotTop = new THREE.SpotLight(0xff006c, Math.PI, 0, Math.PI / 3, 0, 0);
     spotTop.position.set(10, 3.5, 0);
     spotTop.target = targetTop;
-    spotTop.shadow.camera.near = 1;
-    spotTop.shadow.camera.far = 8;
     scene.add(spotTop);
 
     camera.position.set(20, 0.5, 0);
@@ -272,7 +279,7 @@ export function createWhenScene() {
 
     const torus = new THREE.Mesh(
       new THREE.TorusGeometry(5, 1, 36, 50),
-      new THREE.MeshBasicMaterial({ map: loadSRGBTexture('img/stripe2.gif', 21, 1) })
+      new THREE.MeshBasicMaterial({ map: loadTexture('img/stripe2.gif', 21, 1) })
     );
     torus.rotation.x = Math.PI / 2;
     scene.add(torus);

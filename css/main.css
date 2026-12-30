@@ -137,44 +137,21 @@ body {
 }
 
 @media (hover: hover) {
-  #text a:hover {
+  #text a:not(.selected-link):hover {
     text-shadow: -1px -1px 0 rgba(0, 255, 0, 0.875), 2px 1px 0 rgba(255, 0, 0, 1);
     animation: none;
   }
 
-  #text a:hover::before,
-  #text a:hover::after {
+  #text a:not(.selected-link):hover::before,
+  #text a:not(.selected-link):hover::after {
     opacity: 1;
-    animation: none;
-  }
-
-  #text a.selected-link:hover {
-    border-bottom: 0;
-    text-shadow: -1px -1px 0 rgba(0, 255, 0, 0), 2px 1px 0 rgba(255, 0, 0, 0);
-    animation: none;
-  }
-
-  #text a.selected-link:hover::after {
-    opacity: 0;
-    animation: none;
-  }
-
-  #text a.selected-link:hover::before {
-    opacity: 1;
-    background-color: black;
-    width: 120%;
-    left: -10%;
-    z-index: -1;
-    border: 0;
-    transform: skew(-9deg);
     animation: none;
   }
 }
 
 .artboard {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   height: 100vh;
   height: 100dvh;
   width: 100vw;
@@ -218,13 +195,23 @@ body {
 }
 
 @keyframes bottom-first-move {
-  from { transform: translate3d(-50%, calc(-50vh - 50%), 0); }
-  to { transform: translate3d(-50%, -50%, 0); }
+  from {
+    transform: translate3d(-50%, calc(-50vh - 50%), 0);
+    transform: translate3d(-50%, calc(-50dvh - 50%), 0);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0);
+  }
 }
 
 @keyframes top-first-move {
-  from { transform: translate3d(-50%, -50%, 0); }
-  to { transform: translate3d(-50%, calc(50vh - 50%), 0); }
+  from {
+    transform: translate3d(-50%, -50%, 0);
+  }
+  to {
+    transform: translate3d(-50%, calc(50vh - 50%), 0);
+    transform: translate3d(-50%, calc(50dvh - 50%), 0);
+  }
 }
 
 #first .top,
@@ -504,41 +491,21 @@ body {
   transform: translate3d(-50%, 0, 0);
   transition: opacity 1s linear;
   opacity: 0;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: cover;
 }
 
 #incantations > div.incant {
   opacity: 1;
 }
 
-#incantation1 {
-  background: transparent url(../img/incantations/1-sm.jpg) no-repeat center bottom;
-  background-size: cover;
-}
-
-#incantation2 {
-  background: transparent url(../img/incantations/2-sm.jpg) no-repeat center bottom;
-  background-size: cover;
-}
-
-#incantation3 {
-  background: transparent url(../img/incantations/3-sm.jpg) no-repeat center bottom;
-  background-size: cover;
-}
-
-#incantation4 {
-  background: transparent url(../img/incantations/4-sm.jpg) no-repeat center bottom;
-  background-size: cover;
-}
-
-#incantation5 {
-  background: transparent url(../img/incantations/5-sm.jpg) no-repeat center bottom;
-  background-size: cover;
-}
-
-#incantation6 {
-  background: transparent url(../img/incantations/6-sm.jpg) no-repeat center bottom;
-  background-size: cover;
-}
+#incantation1 { background-image: url(../img/incantations/1-sm.jpg); }
+#incantation2 { background-image: url(../img/incantations/2-sm.jpg); }
+#incantation3 { background-image: url(../img/incantations/3-sm.jpg); }
+#incantation4 { background-image: url(../img/incantations/4-sm.jpg); }
+#incantation5 { background-image: url(../img/incantations/5-sm.jpg); }
+#incantation6 { background-image: url(../img/incantations/6-sm.jpg); }
 
 @media screen and (min-width: 640px) {
   #incantation1 { background-image: url(../img/incantations/1.jpg); }
@@ -563,42 +530,25 @@ body {
 
 #standing > div {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   height: 100vh;
   height: 100dvh;
   width: 100vw;
   display: none;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: auto 75%;
 }
 
 #standing > div.stand {
   display: block;
 }
 
-#standing1 {
-  background: transparent url(../img/standing/1.jpg) no-repeat center center;
-  background-size: auto 75%;
-}
-
-#standing2 {
-  background: transparent url(../img/standing/2.jpg) no-repeat center center;
-  background-size: auto 75%;
-}
-
-#standing3 {
-  background: transparent url(../img/standing/3.jpg) no-repeat center center;
-  background-size: auto 75%;
-}
-
-#standing4 {
-  background: transparent url(../img/standing/4.jpg) no-repeat center center;
-  background-size: auto 75%;
-}
-
-#standing5 {
-  background: transparent url(../img/standing/5.jpg) no-repeat center center;
-  background-size: auto 75%;
-}
+#standing1 { background-image: url(../img/standing/1.jpg); }
+#standing2 { background-image: url(../img/standing/2.jpg); }
+#standing3 { background-image: url(../img/standing/3.jpg); }
+#standing4 { background-image: url(../img/standing/4.jpg); }
+#standing5 { background-image: url(../img/standing/5.jpg); }
 
 /* Haptics */
 #haptics {
