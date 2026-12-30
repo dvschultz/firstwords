@@ -1,112 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1" name="viewport">
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="stylesheet" href="css/normalize.css">
-  <link rel="stylesheet" href="css/main.css">
-  <script src="js/vendor/modernizr-2.8.3.min.js"></script>
-  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Literal/Figurative — First Words</title>
+  <link rel="stylesheet" href="css/main.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.176.0/build/three.module.min.js"
+      }
+    }
+  </script>
 </head>
 <body>
-        <div id="text">
-            <p><a href="#x">000X:</a> <a href="#first">First</a> <a  href="#we">We</a> <a  href="#went">Went</a> <a href="#looking">Looking</a> <a href="#after">After</a> <span>the</span> <a href="#old">Old</a> <a href="#lockbox">Lockbox</a> <a href="#machines">Machines</a><span>,</span> <a href="#smartest">Smartest</a> <a href="#doctor">Doctor</a> <a href="#struwwelpeter">Struwwelpeter</a><span>.</span></p>
-            <p><a href="#late">Late</a> <a href="#wednesday">Wednesday</a> <span>the</span> <a href="#collapsed">Collapsed</a> <a href="#chapel">Chapel</a> <a href="#straightened">Straightened</a> <span>the</span> <a href="#early">Early</a> <a href="#luminous">Luminous</a> <a href="#chiba">Chiba</a> <a href="#forest">Forest</a> <a href="#incantations">Incantations</a><span>.</span>
-            </p>
-            <p><a href="#third">Third</a> <a href="#shell">She’ll</a> <a href="#wish">Wish</a> <a href="#death">Death</a> <a href="#standing">Standing</a> <a href="#initiation">Initiation</a> <a href="#when">When</a> <span>the</span> <a href="#haptics">Haptics</a> <a href="#mapping">Map</a> <a href="#victory">Victory</a> <a href="#along">Along</a> <a href="#china">China</a><span>.</span></p>
-        </div>
+  <nav id="text" aria-label="First Words">
+    <p><a href="#x">000X:</a> <a href="#first">First</a> <a href="#we">We</a> <a href="#went">Went</a> <a href="#looking">Looking</a> <a href="#after">After</a> <span>the</span> <a href="#old">Old</a> <a href="#lockbox">Lockbox</a> <a href="#machines">Machines</a><span>,</span> <a href="#smartest">Smartest</a> <a href="#doctor">Doctor</a> <a href="#struwwelpeter">Struwwelpeter</a><span>.</span></p>
+    <p><a href="#late">Late</a> <a href="#wednesday">Wednesday</a> <span>the</span> <a href="#collapsed">Collapsed</a> <a href="#chapel">Chapel</a> <a href="#straightened">Straightened</a> <span>the</span> <a href="#early">Early</a> <a href="#luminous">Luminous</a> <a href="#chiba">Chiba</a> <a href="#forest">Forest</a> <a href="#incantations">Incantations</a><span>.</span></p>
+    <p><a href="#third">Third</a> <a href="#shell">She’ll</a> <a href="#wish">Wish</a> <a href="#death">Death</a> <a href="#standing">Standing</a> <a href="#initiation">Initiation</a> <a href="#when">When</a> <span>the</span> <a href="#haptics">Haptics</a> <a href="#mapping">Map</a> <a href="#victory">Victory</a> <a href="#along">Along</a> <a href="#china">China</a><span>.</span></p>
+  </nav>
 
-        <div class="artboard" id="x"></div>
+  <div class="artboard" id="x"></div>
 
-        <div class="artboard" id="first">
-            <div class="top"></div>
-            <div class="bottom"></div>
-        </div>
-        <div class="artboard" id="we">
-            <canvas id="weCanvas"></canvas>
-        </div>
-        <div class="artboard" id="went"></div>
-        <div class="artboard" id="looking"></div>
-        <div class="artboard" id="after"></div>
-        <div class="artboard" id="old">
-            <canvas id="oldCanvas"></canvas>
-        </div>
-        <div class="artboard" id="lockbox"></div>
-        <div class="artboard" id="machines"></div>
-        <div class="artboard" id="smartest"></div>
-        <div class="artboard" id="doctor"></div>
-        <div class="artboard" id="struwwelpeter"></div>
-        <div class="artboard" id="late"></div>
-        <div class="artboard" id="wednesday">
-            <img id="img-map" class="hidden"  src="img/displacement.jpg"/>
-            <img id="img-source" class="hidden"  src="img/wednesday.png"/>
-            <canvas id="source" class="hidden" width="1000" height="1000"></canvas>
-            <canvas id="canvas" width="1000" height="1000"></canvas>
-            <canvas id="map" class="hidden" width="1000" height="1000"></canvas>
-        </div>
-        <div class="artboard" id="collapsed"></div>
-        <div class="artboard" id="chapel">
-            <!--http://www.skullspiration.com/skull-animated-gif/-->
-        </div>
-        <div class="artboard" id="straightened"></div>
-        <div class="artboard" id="early"></div>
-        <div class="artboard" id="luminous"></div>
-        <div class="artboard" id="chiba"></div>
-        <div class="artboard" id="forest"></div>
-        <div class="artboard" id="incantations">
-            <div id="incantation1" class="incant"></div>
-            <div id="incantation2"></div>
-            <div id="incantation3"></div>
-            <div id="incantation4"></div>
-            <div id="incantation5"></div>
-            <div id="incantation6"></div>
-        </div>
+  <div class="artboard" id="first">
+    <div class="top"></div>
+    <div class="bottom"></div>
+  </div>
+  <div class="artboard" id="we">
+    <canvas id="weCanvas"></canvas>
+  </div>
+  <div class="artboard" id="went"></div>
+  <div class="artboard" id="looking"></div>
+  <div class="artboard" id="after"></div>
+  <div class="artboard" id="old">
+    <canvas id="oldCanvas"></canvas>
+  </div>
+  <div class="artboard" id="lockbox"></div>
+  <div class="artboard" id="machines"></div>
+  <div class="artboard" id="smartest"></div>
+  <div class="artboard" id="doctor"></div>
+  <div class="artboard" id="struwwelpeter"></div>
+  <div class="artboard" id="late"></div>
+  <div class="artboard" id="wednesday">
+    <img id="img-map" class="hidden" src="img/displacement.jpg" alt="">
+    <img id="img-source" class="hidden" src="img/wednesday.png" alt="">
+    <canvas id="source" class="hidden" width="1000" height="1000"></canvas>
+    <canvas id="canvas" width="1000" height="1000"></canvas>
+    <canvas id="map" class="hidden" width="1000" height="1000"></canvas>
+  </div>
+  <div class="artboard" id="collapsed"></div>
+  <div class="artboard" id="chapel">
+    <!-- http://www.skullspiration.com/skull-animated-gif/ -->
+  </div>
+  <div class="artboard" id="straightened"></div>
+  <div class="artboard" id="early"></div>
+  <div class="artboard" id="luminous"></div>
+  <div class="artboard" id="chiba"></div>
+  <div class="artboard" id="forest"></div>
+  <div class="artboard" id="incantations">
+    <div id="incantation1" class="incant"></div>
+    <div id="incantation2"></div>
+    <div id="incantation3"></div>
+    <div id="incantation4"></div>
+    <div id="incantation5"></div>
+    <div id="incantation6"></div>
+  </div>
 
-        <div class="artboard" id="third"></div>
-        <div class="artboard" id="shell">
-            <video muted autoplay loop playsinline>
-                <source src="img/shell.mp4" type="video/mp4">
-                <source src="img/shell.webm" type='video/webm;codecs="vp8, vorbis"'/>
-                <source src="img/shell.oggtheora.ogv" type="video/ogg">
-                Your Browser Does Not Support HTML5 Video
-            </video>
-        </div>
-        <div class="artboard" id="wish"></div>
-        <div class="artboard" id="death">
-            <canvas id="deathCanvas"></canvas>
-        </div>
-        <div class="artboard" id="standing">
-            <div id="standing1" class="stand"></div>
-            <div id="standing2"></div>
-            <div id="standing3"></div>
-            <div id="standing4"></div>
-            <div id="standing5"></div>
-        </div>
-        <div class="artboard" id="initiation">
-            <video muted autoplay loop playsinline>
-                <source src="img/initiation.mp4" type="video/mp4">
-                <source src="img/initiation.webm" type='video/webm;codecs="vp8, vorbis"'/>
-                <source src="img/initiation.oggtheora.ogv" type="video/ogg">
-                Your Browser Does Not Support HTML5 Video
-            </video>
-        </div>
-        <div class="artboard" id="when"></div>
-        <div class="artboard" id="haptics">
-            
-        </div>
-        <div class="artboard" id="mapping"></div>
-        <div class="artboard" id="victory"></div>
-        <div class="artboard" id="along"></div>
-        <div class="artboard" id="china"></div>
+  <div class="artboard" id="third"></div>
+  <div class="artboard" id="shell">
+    <video muted autoplay loop playsinline>
+      <source src="img/shell.mp4" type="video/mp4">
+      <source src="img/shell.webm" type='video/webm;codecs="vp8, vorbis"'>
+      <source src="img/shell.oggtheora.ogv" type="video/ogg">
+      Your browser does not support HTML5 video.
+    </video>
+  </div>
+  <div class="artboard" id="wish"></div>
+  <div class="artboard" id="death">
+    <canvas id="deathCanvas"></canvas>
+  </div>
+  <div class="artboard" id="standing">
+    <div id="standing1" class="stand"></div>
+    <div id="standing2"></div>
+    <div id="standing3"></div>
+    <div id="standing4"></div>
+    <div id="standing5"></div>
+  </div>
+  <div class="artboard" id="initiation">
+    <video muted autoplay loop playsinline>
+      <source src="img/initiation.mp4" type="video/mp4">
+      <source src="img/initiation.webm" type='video/webm;codecs="vp8, vorbis"'>
+      <source src="img/initiation.oggtheora.ogv" type="video/ogg">
+      Your browser does not support HTML5 video.
+    </video>
+  </div>
+  <div class="artboard" id="when"></div>
+  <div class="artboard" id="haptics"></div>
+  <div class="artboard" id="mapping"></div>
+  <div class="artboard" id="victory"></div>
+  <div class="artboard" id="along"></div>
+  <div class="artboard" id="china"></div>
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
-<script>window.jQuery || document.write('<script src="js/vendor/jquery-1.11.2.min.js"><\/script>')</script>
-<script src="js/vendor/fastclick.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r70/three.min.js"></script>
-<script src="js/plugins.js"></script>
-<script src="js/main.js"></script>
-
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
