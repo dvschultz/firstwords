@@ -5,6 +5,7 @@ import {
   initLate,
   createWednesdayScene,
 } from './scenes/canvases.js';
+import { prefetchArtboard, startIdlePrefetch } from './preload.js';
 
 function createSlideshow(containerId, activeClass, intervalMs) {
   let timerId = null;
@@ -160,6 +161,15 @@ function init() {
     activate(link);
   });
 
+  function handlePrefetchIntent(event) {
+    const link = event.target.closest('a');
+    if (!link) return;
+    prefetchArtboard(link.getAttribute('href'), webgl);
+  }
+
+  textNav.addEventListener('pointerover', handlePrefetchIntent);
+  textNav.addEventListener('focusin', handlePrefetchIntent);
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && activeHref) {
       deactivateCurrent();
@@ -180,12 +190,7 @@ function init() {
   });
 
   initLate();
-
-  if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(() => webgl.preload(), { timeout: 2000 });
-  } else {
-    window.setTimeout(() => webgl.preload(), 500);
-  }
+  startIdlePrefetch(webgl);
 }
 
 init();

@@ -1,7 +1,8 @@
 @font-face {
   font-family: 'GTCinetypeLight-Italic';
-  src: url('font/GT-Cinetype-Light-Italic.woff') format('woff'),
-       url('font/GT-Cinetype-Light-Italic.ttf') format('truetype');
+  src: url('font/GT-Cinetype-Light-Italic.woff2') format('woff2'),
+       url('font/GT-Cinetype-Light-Italic.woff') format('woff');
+  font-display: swap;
 }
 
 html,
