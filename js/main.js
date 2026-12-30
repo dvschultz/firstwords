@@ -19,12 +19,22 @@ $(function() {
     		$('#text').removeClass('selected-text');
     		$(href).removeClass('selected');
     		$(this).removeClass('selected-link');
+    		$('.artboard video').each(function() { this.pause(); });
     	} else {
 	    	$('#text').addClass('selected-text');
 	    	$('.selected').removeClass('selected');
 	    	$(href).addClass('selected');
 	    	$('.selected-link').removeClass('selected-link');
 	    	$(this).addClass('selected-link');
+
+	    	$('.artboard video').each(function() { this.pause(); });
+	    	var activeVideo = $(href).find('video')[0];
+	    	if (activeVideo) {
+	    		activeVideo.muted = true;
+	    		activeVideo.currentTime = 0;
+	    		var p = activeVideo.play();
+	    		if (p && typeof p.catch === 'function') p.catch(function() {});
+	    	}
 
             if( href == "#wednesday") {
 
